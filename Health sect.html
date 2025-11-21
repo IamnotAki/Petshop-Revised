@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health & Wellness | Animalandia</title>
+  <link rel="stylesheet" href="animation.css">
+  <link rel="icon" type="image/png" href="Logo.png">
+</head>
+<body>
+    <style>
+         * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', sans-serif; background-color: #fff; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 60px; background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky; top: 0; z-index: 100;
+    }
+    header .logo { font-size: 22px; font-weight: 700; color: #6c3bb6; }
+    header .logo a { text-decoration: none; color: #6c3bb6; }
+    nav ul { list-style: none; display: flex; gap: 25px; align-items: center; } /* FIX: Added align-items: center */
+    nav ul li a { text-decoration: none; color: #333; font-weight: 500; transition: color 0.3s; }
+    nav ul li a:hover { color: #6c3bb6; }
+    nav ul li#userDisplay { cursor: pointer; }
+    nav ul li#userDisplay:hover { color: #6c3bb6; }
+    nav ul li#cartBtn { cursor: pointer; color: #333; font-weight: 500; transition: color 0.3s; }
+    nav ul li#cartBtn:hover { color: #6c3bb6; }
+
+    .hero {
+      background-color: #6c3bb6; color: white; text-align: center; padding: 80px 20px;
+    }
+    .hero h1 { font-size: 40px; margin-bottom: 15px; font-weight: 900; }
+    .hero p { font-size: 20px; margin-bottom: 30px; }
+    .search-bar { display: flex; justify-content: center; }
+    .search-bar input {
+      width: 55%; padding: 10px; border-radius: 25px 0 0 25px; border: none; outline: none;
+    }
+    .search-bar button {
+      padding: 10px 20px; background-color: #f7931e; color: white;
+      border: none; border-radius: 0 25px 25px 0; cursor: pointer; transition: 0.3s;
+    }
+    .search-bar button:hover { background-color: #ffae42; }
+
+    .section-title {
+      text-align: center; font-size: 22px; color: #6c3bb6;
+      margin-top: 40px; margin-bottom: 20px; font-weight: 700;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 0 40px 60px;
+      align-items: stretch;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #eee; border-radius: 10px; text-align: center;
+      padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: 0.3s; cursor: pointer; position: relative;
+      min-height: 430px;
+    }
+    .product-card:hover {
+      transform: translateY(-5px); box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+    .product-card img { width: 100%; height: 180px; object-fit: contain; }
+    .product-card h3 { font-size: 16px; margin: 10px 0 5px; color: #333; }
+    .product-card p { color: #6c3bb6; font-weight: 600; }
+
+    .like-btn {
+      position: absolute; top: 10px; right: 10px; font-size: 22px;
+      color: #ccc; cursor: pointer; transition: transform 0.2s, color 0.3s;
+    }
+    .like-btn.liked { color: #ff4b5c; transform: scale(1.2); }
+
+    .product-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .buy-btn {
+      color: white; border: none; outline: none;
+      border-radius: 25px; padding: 8px 15px; font-weight: 600;
+      cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+    .buy-btn.add { background: linear-gradient(#f08de6, #f7923e, #ffe42a); }
+    .buy-btn.buy { background: linear-gradient(#8c58de, #5b3cbc, #9505db); }
+    .buy-btn:hover {
+      background: linear-gradient(#8b05de, #e805de, #c63bbb);
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(140, 88, 222, 0.4);
+    }
+
+    @media (max-width: 480px) {
+      .product-actions { flex-direction: column; align-items: center; }
+      .buy-btn { width: 100%; max-width: 250px; }
+    }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white; padding: 20px; border-radius: 15px; text-align: center;
+      max-width: 350px; width: 90%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      animation: slideIn 0.3s ease-out;
+    }
+    .modal-content img { max-width: 80%; height: 150px; object-fit: contain; margin-bottom: 15px; }
+    .modal-content h2 { font-size: 20px; color: #333; margin-bottom: 5px; }
+    .modal-content p { font-size: 18px; color: #6c3bb6; font-weight: 700; margin-bottom: 15px; }
+    .quantity-control {
+      display: flex; justify-content: center; align-items: center; gap: 15px;
+      margin-bottom: 20px;
+    }
+    .quantity-control button {
+      background-color: #f7931e; color: white; border: none;
+      width: 30px; height: 30px; border-radius: 50%; font-size: 18px;
+      cursor: pointer; transition: background-color 0.3s;
+    }
+    .quantity-control button:hover { background-color: #ffae42; }
+    .quantity-control span { font-size: 18px; font-weight: 600; color: #333; }
+    .modal-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .add-btn, .buy-btn-modal, .cancel-btn {
+      padding: 10px; border-radius: 25px; font-weight: 600; cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .add-btn { background-color: #6c3bb6; color: white; border: none; }
+    .buy-btn-modal { background-color: #f7931e; color: white; border: none; }
+    .cancel-btn { background-color: #ccc; color: #333; border: none; }
+
+    /* Cart Sidebar */
+    #cartSidebar {
+      position: fixed; top: 0; right: -300px; width: 300px; height: 100%;
+      background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+      padding: 20px; transition: right 0.3s ease-in-out;
+      z-index: 1000; display: flex; flex-direction: column;
+    }
+    #cartSidebar.active { right: 0; }
+    #cartSidebar h3 { color: #6c3bb6; margin-bottom: 15px; }
+    .cart-item { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eee; padding: 10px 0; }
+    .cart-item img { width: 60px; height: 60px; object-fit: contain; border-radius: 8px; border: 1px solid #eee; }
+    .cart-item p { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 2px; }
+    .cart-item small { font-size: 13px; color: #777; }
+    .cart-item span { font-size: 18px; color: red; cursor: pointer; }
+    #cartTotal { font-weight: bold; color: #6c3bb6; text-align: right; margin: 10px 0; font-size: 18px; }
+    #checkoutBtn {
+      display: block; width: 100%;
+      background: linear-gradient(90deg, #f7931e, #ffae42); color: #fff;
+      font-weight: 600; font-size: 16px; padding: 12px; border: none;
+      border-radius: 10px; margin-top: 15px; cursor: pointer;
+      transition: all 0.3s ease; box-shadow: 0 3px 10px rgba(247, 147, 30, 0.4);
+    }
+    #checkoutBtn:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(247, 147, 30, 0.6); }
+
+    /* Style for Consistent Continue Shopping Button in Cart Sidebar */
+    .continue-shopping-btn { /* NEW STYLE */
+      display: block; width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      padding: 10px;
+      color: #6c3bb6; /* Uses your primary color */
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid #6c3bb6;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    .continue-shopping-btn:hover { /* NEW STYLE */
+      background-color: #6c3bb6;
+      color: white;
+    }
+        .back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #8c58de, #5b3cbc, #9505db);
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+  border: none;
+  border-radius: 50px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(149, 5, 219, 0.3);
+  transition: all 0.3s ease;
+  padding: 12px 25px;
+  margin: 40px auto 60px; /* centers it below the grid */
+  display: block;
+  width: fit-content;
+}
+.back-btn:hover {
+  background: linear-gradient(90deg, #5b3cbc, #8c58de, #b26fff);
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px rgba(149, 5, 219, 0.4);
+}
+.back-btn::before {
+  content: "←";
+  font-size: 18px;
+}
+    </style>
+
+    <header>
+        <div class="logo"><a href="PET SHOP PROJECT.html">🐾 Animalandia</a></div>
+        <nav>
+            <ul>
+                <li><a href="PET SHOP PROJECT.html">Home</a></li>
+                <li><a href="About.html">About</a></li>  <li><a href="Contact.html">Contact</a></li> <li id="cartBtn" onclick="toggleCart()">🛒 View Cart</li>
+            </ul>
+        </nav>
+    </header>
+
+    <div id="cartSidebar">
+        <h3>Your Cart</h3>
+        <div id="cartItems">
+            </div>
+        <p id="cartTotal">Total: ₱0.00</p>
+        <a href="PET SHOP PROJECT.html" class="continue-shopping-btn" onclick="closeCart()">Continue Shopping</a> <button id="checkoutBtn">Proceed to Checkout</button>
+    </div>
+
+  <section class="hero">
+    <h1>Health & Wellness Products</h1>
+    <p>Keep your pets healthy with our range of medications and supplements.</p>
+  </section>
+
+  <h2 class="section-title">💊 Health Products 💊</h2>
+  <!-- Modal -->
+  <div id="productModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <img id="modalImg" src="" alt="">
+      <div class="details">
+        <h2 id="modalTitle"></h2>
+        <p id="modalPrice"></p>
+        <div class="quantity-control">
+          <button onclick="changeQty(-1)">-</button>
+          <span id="qty">1</span>
+          <button onclick="changeQty(1)">+</button>
+        </div>
+        <div class="modal-buttons">
+          <button class="add-btn" onclick="addToCart()">Add to Cart</button>
+          <button class="buy-btn-modal" onclick="buyNow()">Buy Now</button>
+          <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar">
+    <h3>Shopping Cart</h3>
+    <div id="cartItems"></div>
+    <div id="cartTotal">Total: ₱0.00</div>
+    <a id="checkoutBtn" href="checkout.html">Checkout</a>
+    <button class="back-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+
+  <div class="products">
+    <div class="product-card" onclick="openProduct('Papi Scour 60Ml: Co-Trimoxazole', 568, 'Health/co_ trimoxazole.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/co_ trimoxazole.png" alt="Papi Scour 60Ml: Co-Trimoxazole">
+      <h3>Papi Scour 60Ml: Co-Trimoxazole</h3>
+      <p>₱568.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('NUTRIVET BROMHEXINE 0.3% (100 ml) MOCULYTIC', 235, 'Health/Bromhexine.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Bromhexine.png" alt="NUTRIVET BROMHEXINE 0.3% (100 ml) MOCULYTIC">
+      <h3>NUTRIVET BROMHEXINE 0.3% (100 ml) MOCULYTIC</h3>
+      <p>₱235.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Emerflox Enrofloxacin Oral Suspension for Cats & Dogs 60ml Liquid Meds Eme', 218, 'Health/Emerfloxacin.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Emerfloxacin.png" alt="Emerflox Enrofloxacin Oral Suspension for Cats & Dogs 60ml Liquid Meds Eme">
+      <h3>Emerflox Enrofloxacin Oral Suspension for Cats & Dogs 60ml Liquid Meds Eme</h3>
+      <p>₱218.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('MEOXICLAV - PAW ( CO - AMOXICLAV ) For Dogs & Cats | 60ml', 320, 'Health/Co-amoxiclav.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Co-amoxiclav.png" alt="MEOXICLAV - PAW ( CO - AMOXICLAV ) For Dogs & Cats | 60ml">
+      <h3>MEOXICLAV - PAW ( CO - AMOXICLAV ) For Dogs & Cats | 60ml</h3>
+      <p>₱320.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Mondex Dextrose Powder 100 g and 340 g', 97, 'Health/Dextrose mondex.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Dextrose mondex.png" alt="Mondex Dextrose Powder 100 g and 340 g">
+      <h3>Mondex Dextrose Powder 100 g and 340 g</h3>
+      <p>₱97.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Nematocide Dewormer for Pets', 96, 'Health/Pyrantel nematicide.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/‎Pyrantel nematicide.png" alt="Nematocide Dewormer for Pets">
+      <h3>Nematocide Dewormer for Pets</h3>
+      <p>₱96.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('LC-Vit Syrup 60ml Multivitamins for Dogs & Cats', 119, 'Health/Lc vit multivitamin.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Lc vit multivitamin.png" alt="LC-Vit Syrup 60ml Multivitamins for Dogs & Cats">
+      <h3>LC-Vit Syrup 60ml Multivitamins for Dogs & Cats</h3>
+      <p>₱119.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Papi MVP Multivitamins 120ml for Dog and Cats Liquid Meds', 96, 'Health/Mvp multivitamin.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Mvp multivitamin.png" alt="Papi MVP Multivitamins 120ml for Dog and Cats Liquid Meds">
+      <h3>Papi MVP Multivitamins 120ml for Dog and Cats Liquid Meds</h3>
+      <p>₱96.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Eye Care for pet Dogs Cats & Rabbits BIOLINE 50 ML Mild Eye Cleaner', 149, 'Health/‎Eye care.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/‎Eye care.png" alt="Eye Care for pet Dogs Cats & Rabbits BIOLINE 50 ML Mild Eye Cleaner">
+      <h3>Eye Care for pet Dogs Cats & Rabbits BIOLINE 50 ML Mild Eye Cleaner</h3>
+      <p>₱149.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('Cassiel Pet Ear Drops For Eliminate Ear Mites Treating Ear Canal Odor Pus And Itching For Dogs & Cat', 159, 'Health/‎Ear mite.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/‎Ear mite.png" alt="Cassiel Pet Ear Drops For Eliminate Ear Mites Treating Ear Canal Odor Pus And Itching For Dogs & Cat">
+      <h3>Cassiel Pet Ear Drops For Eliminate Ear Mites Treating Ear Canal Odor Pus And Itching For Dogs & Cat</h3>
+      <p>₱159.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('MUPIROCIN MUPIROW OINTMENT 5g 1tube', 135, 'Health/Ointment mupirocin.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Ointment mupirocin.png" alt="MUPIROCIN MUPIROW OINTMENT 5g 1tube">
+      <h3>MUPIROCIN MUPIROW OINTMENT 5g 1tube</h3>
+      <p>₱135.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+    <div class="product-card" onclick="openProduct('NexGard Tablets for Dogs - Effective Pest Management', 545, 'Health/Nextgard.png')">
+      <div class="like-btn" onclick="toggleLike(this, event)">❤</div>
+      <img src="Health/Nextgard.png" alt="NexGard Tablets for Dogs - Effective Pest Management">
+      <h3>NexGard Tablets for Dogs - Effective Pest Management</h3>
+      <p>₱545.00</p>
+      <div class="product-actions">
+        <button class="buy-btn buy">Buy Now</button>
+        <button class="buy-btn add">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+  </div> <!-- end of .products -->
+
+<a href="PET SHOP PROJECT.html" class="back-btn">Back to Home</a>
+<script src="total.js"></script>
+</body>
+</html>
